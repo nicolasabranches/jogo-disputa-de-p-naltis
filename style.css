@@ -1,6 +1,6 @@
 /* Estilos base */
 body {
-    font-family: sans-serif;
+    font-family: 'Arial', sans-serif;
     background-color: #0d1117;
     color: #fff;
     margin: 0;
@@ -20,6 +20,7 @@ body {
     background-color: #161b22;
     padding: 20px;
     border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
     flex-wrap: wrap; 
 }
 
@@ -27,6 +28,7 @@ h1 {
     width: 100%;
     text-align: center;
     margin-bottom: 20px;
+    color: #007bff;
 }
 
 /* Flex para o Painel de Status (Header) */
@@ -44,42 +46,45 @@ h1 {
     background-color: #30363d;
     border-radius: 4px;
     font-weight: bold;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
 }
 
 /* Layout principal do Jogo: Campo e Gol */
 .campo {
-    flex-grow: 1; /* O campo ocupa o máximo de espaço disponível */
+    flex-grow: 1; 
     position: relative;
-    min-height: 400px;
-    background-color: #4CAF50; /* Cor do gramado */
+    min-height: 450px; /* Aumentado um pouco para melhor visualização */
+    background-color: #38761d; /* Verde escuro (gramado) */
     border-radius: 4px;
     overflow: hidden;
+    border: 2px solid #5a5a5a;
 }
 
-/* GRID: O GOL (principal requisito de layout) */
+/* GRID: O GOL */
 .gol-grid {
     position: absolute;
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 80%;
-    height: 70%;
+    width: 90%; /* Aumentado um pouco */
+    height: 80%;
     display: grid; /* GRID é aplicado aqui */
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     z-index: 10;
+    border: 5px solid white; /* Trave branca */
 }
 
 .posicao {
-    border: 1px solid rgba(255, 255, 255, 0.2); 
-    opacity: 0.5;
+    border: 1px solid rgba(255, 255, 255, 0.4); 
+    opacity: 0.1; /* Quase invisível para não atrapalhar */
     cursor: pointer;
-    transition: background-color 0.3s, opacity 0.3s; /* Animação: Transição de hover (1/5) */
+    transition: opacity 0.3s; /* Animação 1/5: Transição de hover */
 }
 
 .posicao:hover { 
-    background-color: rgba(255, 255, 255, 0.1);
-    opacity: 1;
+    opacity: 0.5; /* Aparece ao passar o mouse */
+    background-color: rgba(0, 0, 0, 0.1);
 }
 
 /* Flex para o Painel Lateral (Aside) */
@@ -91,37 +96,80 @@ h1 {
     display: flex; /* Flex para organizar o conteúdo verticalmente */
     flex-direction: column;
     gap: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
-/* Estilo básico para o goleiro (com transição para animação) */
+.historico-lista {
+    flex-grow: 1;
+    background-color: #21262d;
+    padding: 10px;
+    border-radius: 4px;
+    min-height: 200px;
+    overflow-y: auto;
+}
+
+/* Goleiro */
 .goleiro {
     position: absolute;
     bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 50px;
-    height: 70px;
-    background-color: orange;
+    width: 60px; /* Um pouco maior */
+    height: 80px;
+    background-color: #3c3c3c; /* Cor do uniforme */
+    border: 2px solid #fff;
     border-radius: 5px;
     z-index: 20;
-    transition: transform 0.5s ease-out; /* Animação: Transição do movimento (2/5) */
+    transition: transform 0.5s ease-out; /* Animação 2/5: Transição de movimento */
 }
 
+/* Classes que o JS irá adicionar: Estado de movimento */
+.goleiro.pulando-TL { transform: translate(-100px, -100px); }
+.goleiro.pulando-TR { transform: translate(40px, -100px); }
+.goleiro.pulando-ML { transform: translate(-150px, -50px); }
+.goleiro.pulando-MR { transform: translate(90px, -50px); }
+.goleiro.pulando-BL { transform: translate(-100px, -20px); }
+.goleiro.pulando-BR { transform: translate(40px, -20px); }
+
+
+/* Feedback de Mensagem */
 .feedback-mensagem {
     text-align: center;
-    font-size: 1.8em;
-    font-weight: bold;
+    font-size: 2.5em; /* Maior */
+    font-weight: 900;
     position: absolute;
-    top: 20px;
+    top: 20%;
     left: 50%;
     transform: translateX(-50%);
-    color: yellow;
+    color: #ffc107;
     z-index: 30;
-    /* Inicialmente invisível */
     opacity: 0;
-    transition: opacity 0.3s ease-in-out; /* Animação: Transição de feedback (3/5) */
+    transition: opacity 0.3s ease-in-out; /* Animação 3/5: Transição de fade */
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
 }
 
+/* KEYFRAME para o Feedback de GOL! (Animação 4/5) */
+@keyframes pulsoGol {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 1; color: limegreen; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.feedback-mensagem.gol-animado {
+    animation: pulsoGol 0.6s ease-out;
+}
+
+/* KEYFRAME para o Feedback de DEFESA! (Animação 5/5) */
+@keyframes defesaBrilho {
+    0%, 100% { box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+    50% { box-shadow: 0 0 15px rgba(255, 255, 255, 1); }
+}
+
+.goleiro.defesa-animada {
+    animation: defesaBrilho 0.3s ease-in-out;
+}
+
+/* Botão */
 .btn-acao {
     padding: 10px;
     background-color: #007bff;
@@ -134,12 +182,4 @@ h1 {
 
 .btn-acao:hover {
     background-color: #0056b3;
-}
-
-.historico-lista {
-    flex-grow: 1;
-    background-color: #21262d;
-    padding: 10px;
-    border-radius: 4px;
-    overflow-y: auto;
 }
