@@ -1,5 +1,5 @@
 // =======================================================
-// DISPUTA DE PENALTIS
+// ETAPA 16: CORREÇÃO DE ANIMAÇÃO, GOLEIRO E INICIALIZAÇÃO
 // =======================================================
 
 // 1. Elementos do DOM

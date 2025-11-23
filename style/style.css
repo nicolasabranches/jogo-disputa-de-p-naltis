@@ -11,10 +11,10 @@ body {
     min-height: 100vh;
 }
 
-/* O CONTAINER PRINCIPAL */
+/* CONTAINER PRINCIPAL */
 .container {
-    display: flex; 
-    flex-direction: column; 
+    display: flex;
+    flex-direction: column;
     max-width: 1200px;
     width: 90%;
     gap: 20px;
@@ -28,173 +28,254 @@ body {
 .container-jogo {
     display: flex;
     gap: 20px;
-    flex-wrap: wrap; 
+    flex-wrap: wrap;
 }
 
-h1 { /* ... */ }
-.painel-status { /* ... */ }
-.placar { /* ... */ }
+h1 {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #007bff;
+}
 
-/* Layout principal do Jogo: Campo e Gol */
+/* PAINEL STATUS */
+.painel-status {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.placar {
+    display: flex;
+    gap: 30px;
+    padding: 10px 20px;
+    background-color: #30363d;
+    border-radius: 4px;
+    font-weight: bold;
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}
+
+/* CAMPO */
 .campo {
-    flex-grow: 1; 
+    flex-grow: 1;
     position: relative;
-    min-height: 500px; 
-    background-color: #38761d; 
+    min-height: 500px;
+    background-color: #38761d;
     border-radius: 4px;
     overflow: hidden;
     border: 2px solid #5a5a5a;
-    /* FIX: Removemos transform: translateZ(0) do campo, pois não é mais necessário */
 }
 
-/* GRID: O GOL */
+/* GOL */
 .gol-grid {
     position: absolute;
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%; 
+    width: 90%;
     height: 80%;
-    display: grid; 
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-rows: repeat(3,1fr);
     z-index: 10;
-    border: 5px solid white; 
+    border: 5px solid white;
 }
 
-/* Área de clique */
-.posicao { /* ... */ }
-.posicao:hover { /* ... */ }
+.posicao {
+    border: 1px solid rgba(255,255,255,0.4);
+    opacity: 0.1;
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
 
+.posicao:hover {
+    opacity: 0.5;
+    background-color: rgba(0,0,0,0.1);
+}
 
-/* ----------------------------------------------------------------- */
-/* BOLA E ANIMAÇÃO (REFACTOR: USANDO APENAS TRANSFORM) */
-/* ----------------------------------------------------------------- */
+/* ----------------------------- */
+/* BOLA (AJUSTADA – SEM TREMOR) */
+/* ----------------------------- */
 
 .bola {
-    /* Base da bola: posicionada no centro inferior do campo */
     position: absolute;
-    bottom: 5%; /* Subimos um pouco para parecer que está na marca do pênalti */
+    bottom: 0;
     left: 50%;
-    /* FIX: Transform inicial é 0,0 (a bola começa no centro e o JS/Keyframes a movem) */
-    transform: translate(-50%, 0); 
+    margin-left: -7.5px; /* metade da largura */
     width: 15px;
     height: 15px;
-    background-color: white; 
+    background-color: white;
     border-radius: 50%;
     border: 1px solid black;
     z-index: 6;
-    opacity: 0; 
-    transition: opacity 0.1s;
-    /* FIX: Prioriza a transformação para performance */
-    will-change: transform; 
+    opacity: 0;
+    transition: opacity 0.15s;
 }
 
 .bola-animada {
     animation-duration: 0.8s;
     animation-fill-mode: forwards;
-    animation-timing-function: ease-in;
+    animation-timing-function: ease-out;
     opacity: 1 !important;
 }
 
-/* Keyframes de Desfecho (sem alteração) */
+/* ANIMAÇÃO FINAL DE GOL */
 @keyframes bola-gol-desaparece {
-    to { opacity: 0; width: 5px; height: 5px; } 
+    100% { opacity: 0; transform: scale(0.3); }
 }
 .bola-gol { animation-name: bola-gol-desaparece; }
 
+/* ANIMAÇÃO FINAL DE DEFESA */
 @keyframes bola-defesa-visivel {
-    to { opacity: 1; width: 15px; height: 15px; } 
+    100% { opacity: 1; transform: scale(1); }
 }
 .bola-defesa { animation-name: bola-defesa-visivel; }
 
+/* ----------------------------- */
+/* CHUTES SEM TRANSFORM PADRÃO  */
+/* ----------------------------- */
 
-/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE (AGORA SÓ TRANSFORM: translate(X, Y) e scale) */
+@keyframes chute-TL { 100% { bottom: 75%; left: 10%; } }
+@keyframes chute-TM { 100% { bottom: 75%; left: 50%; } }
+@keyframes chute-TR { 100% { bottom: 75%; left: 90%; } }
 
-/* Os valores de translate são estimativas percentuais de movimento a partir do centro.
-   Y é sempre negativo porque a bola sobe. X é negativo para esquerda, positivo para direita. */
+@keyframes chute-ML { 100% { bottom: 40%; left: 10%; } }
+@keyframes chute-MM { 100% { bottom: 40%; left: 50%; } }
+@keyframes chute-MR { 100% { bottom: 40%; left: 90%; } }
 
-/* TL: Top Left (Esquina Superior Esquerda) */
-@keyframes chute-TL { 
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(-250px, -400px) scale(0.3); } /* Posição alta e muito à esquerda */
-}
+@keyframes chute-BL { 100% { bottom: 10%; left: 10%; } }
+@keyframes chute-BM { 100% { bottom: 10%; left: 50%; } }
+@keyframes chute-BR { 100% { bottom: 10%; left: 90%; } }
+
 .chute-TL { animation-name: chute-TL; }
-
-/* TM: Top Middle (Meio Superior) */
-@keyframes chute-TM {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(-50%, -400px) scale(0.3); } /* Posição alta e centro */
-}
 .chute-TM { animation-name: chute-TM; }
-
-/* TR: Top Right (Esquina Superior Direita) */
-@keyframes chute-TR {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(150px, -400px) scale(0.3); } /* Posição alta e muito à direita */
-}
 .chute-TR { animation-name: chute-TR; }
 
-/* ML: Middle Left (Meio Esquerdo) */
-@keyframes chute-ML {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(-250px, -200px) scale(0.5); } /* Posição média e esquerda */
-}
 .chute-ML { animation-name: chute-ML; }
-
-/* MM: Middle Middle (Meio do Gol) */
-@keyframes chute-MM {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(-50%, -200px) scale(0.5); } /* Posição média e centro */
-}
 .chute-MM { animation-name: chute-MM; }
-
-/* MR: Middle Right (Meio Direito) */
-@keyframes chute-MR {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(150px, -200px) scale(0.5); } /* Posição média e direita */
-}
 .chute-MR { animation-name: chute-MR; }
 
-/* BL: Bottom Left (Baixo Esquerdo) */
-@keyframes chute-BL {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(-200px, -50px) scale(0.8); } /* Posição baixa e esquerda */
-}
 .chute-BL { animation-name: chute-BL; }
-
-/* BM: Bottom Middle (Baixo Meio) */
-@keyframes chute-BM {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(-50%, -50px) scale(0.8); } /* Posição baixa e centro */
-}
 .chute-BM { animation-name: chute-BM; }
-
-/* BR: Bottom Right (Baixo Direito) */
-@keyframes chute-BR {
-    from { transform: translate(-50%, 0) scale(1); }
-    to { transform: translate(100px, -50px) scale(0.8); } /* Posição baixa e direita */
-}
 .chute-BR { animation-name: chute-BR; }
 
-
-/* ----------------------------------------------------------------- */
-/* GOLEIRO (Sem alteração significativa, já usa transform) */
-/* ----------------------------------------------------------------- */
+/* ----------------------------- */
+/* GOLEIRO (CORRIGIDO – SEM TREMOR) */
+/* ----------------------------- */
 
 .goleiro {
     position: absolute;
     bottom: 5px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 80px; 
-    height: 100px; 
-    background-color: #3c3c3c; 
+    left: calc(50% - 40px); /* posição fixa sem transform */
+    width: 80px;
+    height: 100px;
+    background: #3c3c3c;
     border: 2px solid #fff;
     border-radius: 5px;
     z-index: 20;
-    transition: transform 0.5s ease-out; 
-    will-change: transform; /* Mantido para performance */
+    transition: transform 0.4s ease-out;
 }
-/* ... (Classes de movimento do goleiro) ... */
-/* ... (Restante do CSS, feedback, histórico) ... */
+
+/* Pulos só deslocam, sem sobrescrever a origem */
+.goleiro.pulando-TL { transform: translate(-90px, -100px); }
+.goleiro.pulando-TM { transform: translate(0, -100px); }
+.goleiro.pulando-TR { transform: translate(90px, -100px); }
+
+.goleiro.pulando-ML { transform: translate(-120px, -50px); }
+.goleiro.pulando-MM { transform: translate(0, -50px); }
+.goleiro.pulando-MR { transform: translate(120px, -50px); }
+
+.goleiro.pulando-BL { transform: translate(-90px, -20px); }
+.goleiro.pulando-BM { transform: translate(0, -20px); }
+.goleiro.pulando-BR { transform: translate(90px, -20px); }
+
+@keyframes defesaBrilho {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); box-shadow: 0 0 15px white; background-color: #5aa11f; }
+    100% { transform: scale(1); }
+}
+
+.goleiro.defesa-animada {
+    animation: defesaBrilho 0.35s ease-in-out;
+}
+
+/* ----------------------------- */
+/* PAINEL LATERAL */
+/* ----------------------------- */
+
+.painel-lateral {
+    width: 250px;
+    background-color: #30363d;
+    padding: 15px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.feedback-container {
+    background-color: #21262d;
+    padding: 10px;
+    border-radius: 4px;
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #5a5a5a;
+}
+
+.feedback-mensagem {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: yellow;
+    line-height: 1.4;
+    white-space: pre-wrap;
+}
+
+.feedback-mensagem.gol { color: limegreen; }
+.feedback-mensagem.defesa { color: tomato; }
+.feedback-mensagem.instrucao { color: yellow; }
+
+#round-info-display {
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #a0a0a0;
+}
+
+.historico-lista {
+    flex-grow: 1;
+    background-color: #21262d;
+    padding: 10px;
+    border-radius: 4px;
+    min-height: 200px;
+    overflow-y: auto;
+    padding-left: 0;
+}
+
+.historico-item {
+    padding: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #30363d;
+    font-size: 0.9em;
+    list-style: none;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+    .container-jogo {
+        flex-direction: column;
+        align-items: center;
+    }
+    .painel-lateral {
+        width: 100%;
+    }
+    .gol-grid {
+        width: 95%;
+        height: 70%;
+    }
+}
