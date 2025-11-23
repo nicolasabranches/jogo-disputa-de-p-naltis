@@ -13,12 +13,13 @@
         <header class="painel-status">
             <h1>Disputa de Pênaltis</h1>
             <div id="placar" class="placar">
-                <span id="jogador-score">JOGADOR: 0</span>
+                <span id="jogador-score">NICOLAS: 0</span>
                 <span id="cpu-score">CPU: 0</span>
-                <span id="round-info">RODADA: 0 / 10</span>
-            </div>
+                </div>
         </header>
         
+        <div id="feedback-mensagem" class="feedback-mensagem"></div>
+
         <div class="container-jogo">
             
             <section class="campo">
@@ -38,12 +39,10 @@
                     <div class="posicao" data-posicao="BM"></div>
                     <div class="posicao" data-posicao="BR"></div>
                 </div>
-                
-                <div id="feedback-mensagem" class="feedback-mensagem"></div>
             </section>
 
             <aside class="painel-lateral">
-                <h2>Histórico de Jogadas</h2>
+                <h2 id="round-info-display">RODADA: 0 / 10</h2> <h2>Histórico de Jogadas</h2>
                 <div id="historico-lista" class="historico-lista">
                     </div>
                 <button id="iniciar-jogo" class="btn-acao">Iniciar Nova Partida</button>

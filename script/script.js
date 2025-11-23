@@ -1,6 +1,5 @@
 // =======================================================
-// ETAPA 13: CORREÇÃO E REFINAMENTO 
-// Inclui: Correção da Animação da Bola e Posicionamento do Feedback
+// DISPUTA DE PENALTIS
 // =======================================================
 
 // 1. Elementos do DOM
@@ -8,13 +7,13 @@ const golGrid = document.getElementById('gol-grid');
 const posicoes = document.querySelectorAll('.posicao');
 const btnIniciar = document.getElementById('iniciar-jogo');
 const goleiroDiv = document.getElementById('goleiro');
-const feedbackMensagem = document.getElementById('feedback-mensagem');
+const feedbackMensagem = document.getElementById('feedback-mensagem'); // Agora está fora do campo!
 const historicoLista = document.getElementById('historico-lista');
 const bolaDiv = document.getElementById('bola');
 
 const jogadorScoreElement = document.getElementById('jogador-score');
 const cpuScoreElement = document.getElementById('cpu-score');
-const roundInfoElement = document.getElementById('round-info');
+const roundInfoDisplay = document.getElementById('round-info-display'); // NOVO: Elemento para mostrar a rodada no painel lateral
 
 // 2. Estrutura de Dados
 let historicoPartida = [];
@@ -41,7 +40,7 @@ function resetarAnimacaoBola() {
 }
 
 
-// 4. Funções de Suporte (Sem Alterações na lógica principal)
+// 4. Funções de Suporte
 function pedirNomeJogador() {
     const nome = prompt("Digite seu nome para iniciar a partida:");
     if (nome && nome.trim() !== "") {
@@ -55,8 +54,8 @@ function pedirNomeJogador() {
 function atualizarPlacar() {
     jogadorScoreElement.textContent = `${nomeJogador}: ${placar.jogador}`; 
     cpuScoreElement.textContent = `CPU: ${placar.cpu}`;
-    // Rodada N/5 (Turno T)
-    roundInfoElement.textContent = `RODADA: ${Math.ceil(roundAtual / 2)} / 5 (T${roundAtual})`;
+    // Atualiza o novo elemento de exibição da rodada
+    roundInfoDisplay.textContent = `RODADA: ${Math.ceil(roundAtual / 2)} / 5 (T${roundAtual})`;
 }
 
 function sortearPosicao() {
@@ -69,10 +68,16 @@ function renderizarHistorico(jogada) {
     li.classList.add('historico-item');
     
     // Label com R(Rodada da partida)/5 (meia rodada)
-    let label = (jogada.chutador === nomeJogador) ? `Chute (R${jogada.round / 2}):` : `Defesa (R${(jogada.round + 1) / 2}):`;
+    let label;
+    if (jogada.chutador === nomeJogador) {
+        label = `Chute (R${Math.ceil(jogada.round / 2)}):`;
+    } else { // Jogada da CPU (defesa do jogador)
+        label = `Defesa (R${Math.ceil(jogada.round / 2)}):`;
+    }
+    
     li.textContent = `${label} ${jogada.resultado} (${jogada.posicao})`;
     
-    li.style.color = (jogada.resultado === 'Gol' || (jogada.resultado === 'Defesa' && jogada.chutador !== nomeJogador)) ? 'limegreen' : 'tomato';
+    li.style.color = (jogada.resultado === 'Gol' || (jogada.resultado === 'Defesa' && jogada.chutador === nomeJogador)) ? 'limegreen' : 'tomato';
     
     historicoLista.prepend(li);
 }
@@ -98,7 +103,7 @@ function exibirFeedback(texto, isGol) {
     }
 }
 
-// 5. Lógica Principal do Jogo (Ajustada para a Correção da Bola)
+// 5. Lógica Principal do Jogo
 
 function iniciarJogo() {
     pedirNomeJogador();
@@ -122,7 +127,7 @@ function prepararChuteJogador() {
     habilitarInteracao(true);
     goleiroDiv.className = 'goleiro';
     
-    resetarAnimacaoBola(); // Usa a nova função de reset
+    resetarAnimacaoBola();
 
     exibirFeedback(`Rodada ${Math.ceil(roundAtual / 2)}: ${nomeJogador}, ESCOLHA SEU CHUTE!`, false);
     feedbackMensagem.style.color = 'yellow';
@@ -133,7 +138,7 @@ function prepararDefesaJogador() {
     habilitarInteracao(true);
     goleiroDiv.className = 'goleiro';
     
-    resetarAnimacaoBola(); // Usa a nova função de reset
+    resetarAnimacaoBola();
 
     exibirFeedback(`Rodada ${Math.ceil(roundAtual / 2)}: ${nomeJogador}, ESCOLHA SUA DEFESA!`, false);
     feedbackMensagem.style.color = 'cyan';
@@ -152,7 +157,6 @@ function processarAcaoJogador(posicaoAcao) {
 function processarChute(posicaoChute) {
     const posicaoDefesa = sortearPosicao();
 
-    // CORREÇÃO AQUI: Adiciona a classe base 'bola-animada' e o keyframe específico
     bolaDiv.classList.add('bola-animada', `chute-${posicaoChute}`); 
     
     goleiroDiv.className = 'goleiro'; 
@@ -189,7 +193,6 @@ function processarChute(posicaoChute) {
 function processarDefesa(posicaoDefesa) {
     const posicaoChuteCPU = sortearPosicao();
 
-    // CORREÇÃO AQUI: Adiciona a classe base 'bola-animada' e o keyframe específico
     bolaDiv.classList.add('bola-animada', `chute-${posicaoChuteCPU}`); 
 
     goleiroDiv.className = 'goleiro'; 
@@ -220,8 +223,8 @@ function registrarJogada(chutador, posicaoChute, posicaoDefesa, resultado, pontu
     const novaJogada = {
         round: roundAtual,
         chutador: chutador,
-        posicao: chutador === nomeJogador ? posicaoChute : posicaoDefesa, 
-        defesa: chutador === nomeJogador ? posicaoDefesa : posicaoChute, 
+        posicao: chutador === nomeJogador ? posicaoChute : posicaoChute, // Posição do chute
+        defesa: chutador === nomeJogador ? posicaoDefesa : posicaoDefesa, // Posição da defesa
         resultado: resultado,
         pontuacao: pontuacao
     };

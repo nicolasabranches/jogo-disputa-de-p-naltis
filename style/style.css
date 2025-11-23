@@ -22,6 +22,7 @@ body {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    position: relative; /* Necessário para posicionar o feedback-mensagem */
 }
 
 /* NOVO CONTAINER para organizar Campo e Painel Lateral lado a lado */
@@ -98,7 +99,7 @@ h1 {
 
 
 /* ----------------------------------------------------------------- */
-/* BOLA (CORREÇÃO DE BASE) */
+/* BOLA */
 /* ----------------------------------------------------------------- */
 
 .bola {
@@ -116,7 +117,6 @@ h1 {
     transition: opacity 0.1s;
 }
 
-/* CLASSE BASE QUE O JS DEVE ADICIONAR SEMPRE PARA ATIVAR A ANIMAÇÃO */
 .bola-animada {
     animation-duration: 0.8s;
     animation-fill-mode: forwards;
@@ -124,7 +124,7 @@ h1 {
     opacity: 1 !important;
 }
 
-/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE (SEM ALTERAÇÃO, JÁ ESTÃO OK) */
+/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE (SEM ALTERAÇÃO) */
 /* TL: Top Left (Esquina Superior Esquerda) */
 @keyframes chute-TL { 
     from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
@@ -190,7 +190,7 @@ h1 {
 
 
 /* ----------------------------------------------------------------- */
-/* GOLEIRO (CORREÇÃO E TAMANHO) */
+/* GOLEIRO */
 /* ----------------------------------------------------------------- */
 
 .goleiro {
@@ -198,8 +198,8 @@ h1 {
     bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 80px; /* Tamanho OK */
-    height: 100px; /* Tamanho OK */
+    width: 80px; 
+    height: 100px; 
     background-color: #3c3c3c; 
     border: 2px solid #fff;
     border-radius: 5px;
@@ -207,7 +207,7 @@ h1 {
     transition: transform 0.5s ease-out; 
 }
 
-/* Classes de movimento ajustadas para o novo tamanho */
+/* Classes de movimento ajustadas */
 .goleiro.pulando-TL { transform: translate(-140px, -100px); }
 .goleiro.pulando-TM { transform: translate(-50%, -100px); }
 .goleiro.pulando-TR { transform: translate(60px, -100px); }
@@ -221,13 +221,13 @@ h1 {
 .goleiro.pulando-BR { transform: translate(60px, -20px); }
 
 
-/* Feedback de Mensagem MOVIDO PARA O TOPO (CORREÇÃO DE POSICIONAMENTO) */
+/* CORREÇÃO DO FEEDBACK-MENSAGEM: MOVIDO PARA FORA DO CAMPO */
 .feedback-mensagem {
     text-align: center;
     font-size: 2.5em; 
     font-weight: 900;
     position: absolute;
-    top: 5%; /* NOVO: Posição mais alta */
+    top: -50px; /* MOVIDO PARA CIMA DO CAMPO, DENTRO DO CONTAINER GERAL */
     left: 50%;
     transform: translateX(-50%);
     color: #ffc107;
@@ -235,10 +235,11 @@ h1 {
     opacity: 0;
     transition: opacity 0.3s ease-in-out; 
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    width: 100%; /* Garante que ocupe a largura e não quebre */
 }
 
 
-/* KEYFRAME de DEFESA: Goleiro Brilha e "BATE" na bola */
+/* KEYFRAME de DEFESA */
 @keyframes defesaBrilho {
     0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
     50% { transform: scale(1.1); box-shadow: 0 0 15px rgba(255, 255, 255, 1); background-color: #5aa11f; }
@@ -262,10 +263,17 @@ h1 {
     flex-direction: column;
     gap: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-    /* ADICIONAR CONTAINER DA MENSAGEM DE RODADA AQUI */
 }
 
-/* CORREÇÃO DO ESTILO DO HISTÓRICO ORIGINAL */
+/* Nova posição para a informação da rodada */
+.painel-lateral #round-info-display {
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #a0a0a0;
+    margin-bottom: 5px;
+}
+
 .historico-lista {
     flex-grow: 1;
     background-color: #21262d;
@@ -282,4 +290,19 @@ h1 {
     border-bottom: 1px dashed #30363d;
     font-size: 0.9em;
     list-style: none; 
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .container-jogo {
+        flex-direction: column;
+        align-items: center;
+    }
+    .painel-lateral {
+        width: 100%;
+    }
+    .gol-grid {
+        width: 95%;
+        height: 70%;
+    }
 }
