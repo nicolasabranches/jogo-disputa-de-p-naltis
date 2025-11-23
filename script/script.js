@@ -1,5 +1,6 @@
 // =======================================================
-// ETAPA 12: AJUSTES FINOS (9 TRAJETÓRIAS, GOLEIRO MAIOR)
+// ETAPA 13: CORREÇÃO E REFINAMENTO 
+// Inclui: Correção da Animação da Bola e Posicionamento do Feedback
 // =======================================================
 
 // 1. Elementos do DOM
@@ -27,7 +28,20 @@ let isGameActive = false;
 let isPlayerTurn = true;
 let nomeJogador = "JOGADOR"; 
 
-// 4. Funções de Suporte (Sem Alterações)
+
+// FUNÇÃO DE LIMPEZA DE CLASSES DA BOLA
+function resetarAnimacaoBola() {
+    bolaDiv.classList.remove('bola-animada');
+    bolaDiv.classList.forEach(className => {
+        if (className.startsWith('chute-')) {
+            bolaDiv.classList.remove(className);
+        }
+    });
+    bolaDiv.style.opacity = '0';
+}
+
+
+// 4. Funções de Suporte (Sem Alterações na lógica principal)
 function pedirNomeJogador() {
     const nome = prompt("Digite seu nome para iniciar a partida:");
     if (nome && nome.trim() !== "") {
@@ -41,6 +55,7 @@ function pedirNomeJogador() {
 function atualizarPlacar() {
     jogadorScoreElement.textContent = `${nomeJogador}: ${placar.jogador}`; 
     cpuScoreElement.textContent = `CPU: ${placar.cpu}`;
+    // Rodada N/5 (Turno T)
     roundInfoElement.textContent = `RODADA: ${Math.ceil(roundAtual / 2)} / 5 (T${roundAtual})`;
 }
 
@@ -53,10 +68,11 @@ function renderizarHistorico(jogada) {
     const li = document.createElement('li');
     li.classList.add('historico-item');
     
-    let label = (jogada.chutador === nomeJogador) ? `Chute (R${jogada.round / 2}):` : `Defesa (R${(jogada.round - 1) / 2}):`;
+    // Label com R(Rodada da partida)/5 (meia rodada)
+    let label = (jogada.chutador === nomeJogador) ? `Chute (R${jogada.round / 2}):` : `Defesa (R${(jogada.round + 1) / 2}):`;
     li.textContent = `${label} ${jogada.resultado} (${jogada.posicao})`;
     
-    li.style.color = (jogada.resultado === 'Gol') ? 'limegreen' : 'tomato';
+    li.style.color = (jogada.resultado === 'Gol' || (jogada.resultado === 'Defesa' && jogada.chutador !== nomeJogador)) ? 'limegreen' : 'tomato';
     
     historicoLista.prepend(li);
 }
@@ -82,7 +98,7 @@ function exibirFeedback(texto, isGol) {
     }
 }
 
-// 5. Lógica Principal do Jogo (Ajustada para a nova animação da bola)
+// 5. Lógica Principal do Jogo (Ajustada para a Correção da Bola)
 
 function iniciarJogo() {
     pedirNomeJogador();
@@ -106,13 +122,7 @@ function prepararChuteJogador() {
     habilitarInteracao(true);
     goleiroDiv.className = 'goleiro';
     
-    // NOVO: Remove todas as classes de chute para resetar a animação
-    bolaDiv.classList.forEach(className => {
-        if (className.startsWith('chute-')) {
-            bolaDiv.classList.remove(className);
-        }
-    });
-    bolaDiv.style.opacity = '0';
+    resetarAnimacaoBola(); // Usa a nova função de reset
 
     exibirFeedback(`Rodada ${Math.ceil(roundAtual / 2)}: ${nomeJogador}, ESCOLHA SEU CHUTE!`, false);
     feedbackMensagem.style.color = 'yellow';
@@ -123,14 +133,7 @@ function prepararDefesaJogador() {
     habilitarInteracao(true);
     goleiroDiv.className = 'goleiro';
     
-    // NOVO: Remove todas as classes de chute
-    bolaDiv.classList.forEach(className => {
-        if (className.startsWith('chute-')) {
-            bolaDiv.classList.remove(className);
-        }
-    });
-    bolaDiv.style.opacity = '0';
-
+    resetarAnimacaoBola(); // Usa a nova função de reset
 
     exibirFeedback(`Rodada ${Math.ceil(roundAtual / 2)}: ${nomeJogador}, ESCOLHA SUA DEFESA!`, false);
     feedbackMensagem.style.color = 'cyan';
@@ -149,9 +152,8 @@ function processarAcaoJogador(posicaoAcao) {
 function processarChute(posicaoChute) {
     const posicaoDefesa = sortearPosicao();
 
-    // NOVO: Adiciona a classe de animação ESPECÍFICA para a posição
-    bolaDiv.style.opacity = '1';
-    bolaDiv.classList.add(`chute-${posicaoChute}`); 
+    // CORREÇÃO AQUI: Adiciona a classe base 'bola-animada' e o keyframe específico
+    bolaDiv.classList.add('bola-animada', `chute-${posicaoChute}`); 
     
     goleiroDiv.className = 'goleiro'; 
     goleiroDiv.classList.add(`pulando-${posicaoDefesa}`);
@@ -164,7 +166,7 @@ function processarChute(posicaoChute) {
             resultado = 'Defesa';
             pontuacao = 0;
             feedbackTexto = 'DEFENDEU!';
-            goleiroDiv.classList.add('defesa-animada'); // Animação de "Batida"
+            goleiroDiv.classList.add('defesa-animada');
         } else {
             resultado = 'Gol';
             pontuacao = 1;
@@ -187,9 +189,8 @@ function processarChute(posicaoChute) {
 function processarDefesa(posicaoDefesa) {
     const posicaoChuteCPU = sortearPosicao();
 
-    // NOVO: Adiciona a classe de animação ESPECÍFICA para o chute da CPU
-    bolaDiv.style.opacity = '1';
-    bolaDiv.classList.add(`chute-${posicaoChuteCPU}`); 
+    // CORREÇÃO AQUI: Adiciona a classe base 'bola-animada' e o keyframe específico
+    bolaDiv.classList.add('bola-animada', `chute-${posicaoChuteCPU}`); 
 
     goleiroDiv.className = 'goleiro'; 
     goleiroDiv.classList.add(`pulando-${posicaoDefesa}`);
@@ -200,7 +201,7 @@ function processarDefesa(posicaoDefesa) {
         resultado = 'Defesa';
         pontuacao = 0;
         feedbackTexto = 'DEFENDEU!';
-        goleiroDiv.classList.add('defesa-animada'); // Animação de "Batida"
+        goleiroDiv.classList.add('defesa-animada');
     } else {
         resultado = 'Gol';
         pontuacao = 1;
@@ -219,8 +220,8 @@ function registrarJogada(chutador, posicaoChute, posicaoDefesa, resultado, pontu
     const novaJogada = {
         round: roundAtual,
         chutador: chutador,
-        posicao: chutador === nomeJogador ? posicaoChute : posicaoDefesa, // Posição escolhida pelo jogador
-        defesa: chutador === nomeJogador ? posicaoDefesa : posicaoChute, // Posição escolhida pela CPU
+        posicao: chutador === nomeJogador ? posicaoChute : posicaoDefesa, 
+        defesa: chutador === nomeJogador ? posicaoDefesa : posicaoChute, 
         resultado: resultado,
         pontuacao: pontuacao
     };
@@ -265,6 +266,7 @@ function finalizarJogo() {
     exibirFeedback(resultadoFinal, true);
     habilitarInteracao(false);
 }
+
 
 // 7. Event Listeners
 btnIniciar.addEventListener('click', iniciarJogo); 

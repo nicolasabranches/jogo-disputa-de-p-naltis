@@ -98,7 +98,7 @@ h1 {
 
 
 /* ----------------------------------------------------------------- */
-/* BOLA (NOVA LÓGICA DE 9 KEYFRAMES) */
+/* BOLA (CORREÇÃO DE BASE) */
 /* ----------------------------------------------------------------- */
 
 .bola {
@@ -116,17 +116,15 @@ h1 {
     transition: opacity 0.1s;
 }
 
-/* Base da animação da bola (será aplicada via JS: bola.classList.add('chute-' + posicao)) */
+/* CLASSE BASE QUE O JS DEVE ADICIONAR SEMPRE PARA ATIVAR A ANIMAÇÃO */
 .bola-animada {
-    animation: none; /* Resetado pelo JS */
     animation-duration: 0.8s;
     animation-fill-mode: forwards;
     animation-timing-function: ease-in;
     opacity: 1 !important;
 }
 
-/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE */
-
+/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE (SEM ALTERAÇÃO, JÁ ESTÃO OK) */
 /* TL: Top Left (Esquina Superior Esquerda) */
 @keyframes chute-TL { 
     from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
@@ -192,7 +190,7 @@ h1 {
 
 
 /* ----------------------------------------------------------------- */
-/* GOLEIRO MAIOR E BATE-BOLA */
+/* GOLEIRO (CORREÇÃO E TAMANHO) */
 /* ----------------------------------------------------------------- */
 
 .goleiro {
@@ -200,8 +198,8 @@ h1 {
     bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 80px; /* Aumentado */
-    height: 100px; /* Aumentado */
+    width: 80px; /* Tamanho OK */
+    height: 100px; /* Tamanho OK */
     background-color: #3c3c3c; 
     border: 2px solid #fff;
     border-radius: 5px;
@@ -209,7 +207,7 @@ h1 {
     transition: transform 0.5s ease-out; 
 }
 
-/* Classes que o JS irá adicionar: Estado de movimento (ajustado para o novo tamanho) */
+/* Classes de movimento ajustadas para o novo tamanho */
 .goleiro.pulando-TL { transform: translate(-140px, -100px); }
 .goleiro.pulando-TM { transform: translate(-50%, -100px); }
 .goleiro.pulando-TR { transform: translate(60px, -100px); }
@@ -223,7 +221,7 @@ h1 {
 .goleiro.pulando-BR { transform: translate(60px, -20px); }
 
 
-/* Feedback de Mensagem MOVIDO PARA CIMA, FORA DA ÁREA DE CHUTE */
+/* Feedback de Mensagem MOVIDO PARA O TOPO (CORREÇÃO DE POSICIONAMENTO) */
 .feedback-mensagem {
     text-align: center;
     font-size: 2.5em; 
@@ -251,7 +249,37 @@ h1 {
     animation: defesaBrilho 0.3s ease-in-out;
 }
 
-/* Estilos de Placar/Histórico omitidos por brevidade, mas devem permanecer. */
-.painel-lateral { /* ... */ }
-.historico-lista { /* ... */ }
-.historico-item { /* ... */ }
+/* ----------------------------------------------------------------- */
+/* Ajuste UI: Histórico e Mensagem de Rodada no Painel Lateral */
+/* ----------------------------------------------------------------- */
+
+.painel-lateral {
+    width: 250px;
+    background-color: #30363d;
+    padding: 15px;
+    border-radius: 4px;
+    display: flex; 
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    /* ADICIONAR CONTAINER DA MENSAGEM DE RODADA AQUI */
+}
+
+/* CORREÇÃO DO ESTILO DO HISTÓRICO ORIGINAL */
+.historico-lista {
+    flex-grow: 1;
+    background-color: #21262d;
+    padding: 10px;
+    border-radius: 4px;
+    min-height: 200px;
+    overflow-y: auto;
+    padding-left: 0;
+}
+
+.historico-item {
+    padding: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #30363d;
+    font-size: 0.9em;
+    list-style: none; 
+}
