@@ -7,13 +7,16 @@ const golGrid = document.getElementById('gol-grid');
 const posicoes = document.querySelectorAll('.posicao');
 const btnIniciar = document.getElementById('iniciar-jogo');
 const goleiroDiv = document.getElementById('goleiro');
-const feedbackMensagem = document.getElementById('feedback-mensagem'); // Agora está fora do campo!
+
+// ELEMENTO DE FEEDBACK
+const feedbackMensagem = document.getElementById('feedback-mensagem'); 
+
 const historicoLista = document.getElementById('historico-lista');
 const bolaDiv = document.getElementById('bola');
 
 const jogadorScoreElement = document.getElementById('jogador-score');
 const cpuScoreElement = document.getElementById('cpu-score');
-const roundInfoDisplay = document.getElementById('round-info-display'); // NOVO: Elemento para mostrar a rodada no painel lateral
+const roundInfoDisplay = document.getElementById('round-info-display');
 
 // 2. Estrutura de Dados
 let historicoPartida = [];
@@ -28,9 +31,10 @@ let isPlayerTurn = true;
 let nomeJogador = "JOGADOR"; 
 
 
-// FUNÇÃO DE LIMPEZA DE CLASSES DA BOLA
+// FUNÇÃO DE LIMPEZA DE CLASSES DA BOLA E GOLEIRO
 function resetarAnimacaoBola() {
-    bolaDiv.classList.remove('bola-animada');
+    // Remove todas as classes de animação da bola
+    bolaDiv.classList.remove('bola-animada', 'bola-gol', 'bola-defesa');
     bolaDiv.classList.forEach(className => {
         if (className.startsWith('chute-')) {
             bolaDiv.classList.remove(className);
@@ -39,8 +43,13 @@ function resetarAnimacaoBola() {
     bolaDiv.style.opacity = '0';
 }
 
+function resetarGoleiro() {
+    goleiroDiv.className = 'goleiro';
+}
+
 
 // 4. Funções de Suporte
+
 function pedirNomeJogador() {
     const nome = prompt("Digite seu nome para iniciar a partida:");
     if (nome && nome.trim() !== "") {
@@ -54,7 +63,6 @@ function pedirNomeJogador() {
 function atualizarPlacar() {
     jogadorScoreElement.textContent = `${nomeJogador}: ${placar.jogador}`; 
     cpuScoreElement.textContent = `CPU: ${placar.cpu}`;
-    // Atualiza o novo elemento de exibição da rodada
     roundInfoDisplay.textContent = `RODADA: ${Math.ceil(roundAtual / 2)} / 5 (T${roundAtual})`;
 }
 
@@ -63,15 +71,28 @@ function sortearPosicao() {
     return posicoesGol[indice];
 }
 
+function habilitarInteracao(habilitar) {
+    posicoes.forEach(posicao => {
+        posicao.style.pointerEvents = habilitar ? 'auto' : 'none';
+        posicao.style.opacity = habilitar ? '0.1' : '0.05';
+    });
+}
+
+// Exibição de Feedback no novo quadro
+function exibirFeedback(texto, tipo = 'instrucao') {
+    feedbackMensagem.textContent = texto;
+    feedbackMensagem.className = 'feedback-mensagem'; 
+    feedbackMensagem.classList.add(tipo); 
+}
+
 function renderizarHistorico(jogada) {
     const li = document.createElement('li');
     li.classList.add('historico-item');
     
-    // Label com R(Rodada da partida)/5 (meia rodada)
     let label;
     if (jogada.chutador === nomeJogador) {
         label = `Chute (R${Math.ceil(jogada.round / 2)}):`;
-    } else { // Jogada da CPU (defesa do jogador)
+    } else { 
         label = `Defesa (R${Math.ceil(jogada.round / 2)}):`;
     }
     
@@ -82,31 +103,11 @@ function renderizarHistorico(jogada) {
     historicoLista.prepend(li);
 }
 
-function habilitarInteracao(habilitar) {
-    posicoes.forEach(posicao => {
-        posicao.style.pointerEvents = habilitar ? 'auto' : 'none';
-        posicao.style.opacity = habilitar ? '0.1' : '0.05';
-    });
-}
-
-function exibirFeedback(texto, isGol) {
-    feedbackMensagem.textContent = texto;
-    feedbackMensagem.style.opacity = '1';
-    feedbackMensagem.classList.remove('gol-animado');
-    void feedbackMensagem.offsetWidth; 
-    
-    if (isGol) {
-        feedbackMensagem.classList.add('gol-animado');
-        feedbackMensagem.style.color = 'limegreen';
-    } else {
-        feedbackMensagem.style.color = 'tomato';
-    }
-}
 
 // 5. Lógica Principal do Jogo
 
 function iniciarJogo() {
-    pedirNomeJogador();
+    pedirNomeJogador(); // PERGUNTA O NOME AGORA
     
     placar = { jogador: 0, cpu: 0 };
     roundAtual = 1;
@@ -116,7 +117,6 @@ function iniciarJogo() {
 
     atualizarPlacar();
     historicoLista.innerHTML = '';
-    feedbackMensagem.style.opacity = '0';
     btnIniciar.disabled = true;
 
     prepararChuteJogador();
@@ -125,26 +125,27 @@ function iniciarJogo() {
 function prepararChuteJogador() {
     isPlayerTurn = true;
     habilitarInteracao(true);
-    goleiroDiv.className = 'goleiro';
     
+    resetarGoleiro();
     resetarAnimacaoBola();
 
-    exibirFeedback(`Rodada ${Math.ceil(roundAtual / 2)}: ${nomeJogador}, ESCOLHA SEU CHUTE!`, false);
-    feedbackMensagem.style.color = 'yellow';
+    const instrucao = `${nomeJogador}, é hora de CHUTAR!\nCLIQUE na área do gol onde deseja mandar a bola.`;
+    exibirFeedback(instrucao, 'instrucao');
 }
 
 function prepararDefesaJogador() {
     isPlayerTurn = false;
     habilitarInteracao(true);
-    goleiroDiv.className = 'goleiro';
     
+    resetarGoleiro();
     resetarAnimacaoBola();
 
-    exibirFeedback(`Rodada ${Math.ceil(roundAtual / 2)}: ${nomeJogador}, ESCOLHA SUA DEFESA!`, false);
-    feedbackMensagem.style.color = 'cyan';
+    const instrucao = `${nomeJogador}, é hora de DEFENDER!\nCLIQUE na área do gol onde deseja PULAR.`;
+    exibirFeedback(instrucao, 'instrucao');
 }
 
 function processarAcaoJogador(posicaoAcao) {
+    if (!isGameActive) return;
     habilitarInteracao(false);
 
     if (isPlayerTurn) {
@@ -157,65 +158,82 @@ function processarAcaoJogador(posicaoAcao) {
 function processarChute(posicaoChute) {
     const posicaoDefesa = sortearPosicao();
 
+    // 1. Inicia o movimento
     bolaDiv.classList.add('bola-animada', `chute-${posicaoChute}`); 
-    
-    goleiroDiv.className = 'goleiro'; 
     goleiroDiv.classList.add(`pulando-${posicaoDefesa}`);
     
-    let resultado, pontuacao, feedbackTexto;
+    let resultado, pontuacao, feedbackTexto, feedbackTipo, classeBolaFinal;
 
-    // Lógica de CHANCE DE DEFESA
     if (posicaoChute === posicaoDefesa) {
         if (Math.random() < 0.80) { 
             resultado = 'Defesa';
             pontuacao = 0;
             feedbackTexto = 'DEFENDEU!';
+            feedbackTipo = 'defesa';
+            classeBolaFinal = 'bola-defesa'; 
             goleiroDiv.classList.add('defesa-animada');
         } else {
             resultado = 'Gol';
             pontuacao = 1;
             feedbackTexto = 'GOL!';
+            feedbackTipo = 'gol';
+            classeBolaFinal = 'bola-gol'; 
         }
     } else {
         resultado = 'Gol';
         pontuacao = 1;
         feedbackTexto = 'GOL!';
+        feedbackTipo = 'gol';
+        classeBolaFinal = 'bola-gol'; 
     }
     
     placar.jogador += pontuacao;
     registrarJogada(nomeJogador, posicaoChute, posicaoDefesa, resultado, pontuacao);
 
-    exibirFeedback(feedbackTexto, resultado === 'Gol');
-    
+    // 2. Aplica o desfecho visual (após 700ms de animação)
+    setTimeout(() => {
+        bolaDiv.classList.add(classeBolaFinal); 
+        exibirFeedback(feedbackTexto, feedbackTipo);
+    }, 700); 
+
+    // 3. Passa para o próximo turno
     setTimeout(passarProximoTurno, 1500); 
 }
 
 function processarDefesa(posicaoDefesa) {
     const posicaoChuteCPU = sortearPosicao();
 
+    // 1. Inicia o movimento
     bolaDiv.classList.add('bola-animada', `chute-${posicaoChuteCPU}`); 
-
-    goleiroDiv.className = 'goleiro'; 
     goleiroDiv.classList.add(`pulando-${posicaoDefesa}`);
     
-    let resultado, pontuacao, feedbackTexto;
+    let resultado, pontuacao, feedbackTexto, feedbackTipo, classeBolaFinal;
 
     if (posicaoChuteCPU === posicaoDefesa) {
         resultado = 'Defesa';
         pontuacao = 0;
         feedbackTexto = 'DEFENDEU!';
+        feedbackTipo = 'defesa';
+        classeBolaFinal = 'bola-defesa';
         goleiroDiv.classList.add('defesa-animada');
     } else {
         resultado = 'Gol';
         pontuacao = 1;
         feedbackTexto = 'GOL DA CPU!';
+        feedbackTipo = 'gol';
+        classeBolaFinal = 'bola-gol';
     }
     
     placar.cpu += pontuacao;
     registrarJogada('CPU', posicaoChuteCPU, posicaoDefesa, resultado, pontuacao);
     
-    exibirFeedback(feedbackTexto, resultado !== 'Defesa');
-    
+    // 2. Aplica o desfecho visual
+    setTimeout(() => {
+        bolaDiv.classList.add(classeBolaFinal); 
+        exibirFeedback(feedbackTexto, feedbackTipo);
+    }, 700); 
+
+    // 3. Passa para o próximo turno
     setTimeout(passarProximoTurno, 1500); 
 }
 
@@ -223,8 +241,8 @@ function registrarJogada(chutador, posicaoChute, posicaoDefesa, resultado, pontu
     const novaJogada = {
         round: roundAtual,
         chutador: chutador,
-        posicao: chutador === nomeJogador ? posicaoChute : posicaoChute, // Posição do chute
-        defesa: chutador === nomeJogador ? posicaoDefesa : posicaoDefesa, // Posição da defesa
+        posicao: chutador === nomeJogador ? posicaoChute : posicaoChute, 
+        defesa: chutador === nomeJogador ? posicaoDefesa : posicaoDefesa, 
         resultado: resultado,
         pontuacao: pontuacao
     };
@@ -233,8 +251,7 @@ function registrarJogada(chutador, posicaoChute, posicaoDefesa, resultado, pontu
 }
 
 function passarProximoTurno() {
-    goleiroDiv.className = 'goleiro';
-    feedbackMensagem.style.opacity = '0';
+    resetarGoleiro();
     roundAtual++;
     atualizarPlacar();
 
@@ -255,18 +272,18 @@ function finalizarJogo() {
     btnIniciar.disabled = false;
     
     let resultadoFinal;
+    let feedbackTipo = 'instrucao'; 
     if (placar.jogador > placar.cpu) {
         resultadoFinal = `${nomeJogador}, VOCÊ VENCEU!`;
-        feedbackMensagem.style.color = 'gold';
+        feedbackTipo = 'gol';
     } else if (placar.jogador < placar.cpu) {
         resultadoFinal = `A CPU VENCEU. Tente novamente!`;
-        feedbackMensagem.style.color = 'red';
+        feedbackTipo = 'defesa';
     } else {
         resultadoFinal = "EMPATE!";
-        feedbackMensagem.style.color = 'yellow';
     }
     
-    exibirFeedback(resultadoFinal, true);
+    exibirFeedback(resultadoFinal, feedbackTipo);
     habilitarInteracao(false);
 }
 
@@ -290,4 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
     roundAtual = 0; 
     atualizarPlacar();
     habilitarInteracao(false);
+    
+    // INSTRUÇÃO INICIAL
+    exibirFeedback("CLIQUE EM 'INICIAR NOVA PARTIDA' PARA COMEÇAR!", 'instrucao');
 });

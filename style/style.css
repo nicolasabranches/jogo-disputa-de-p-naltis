@@ -24,7 +24,7 @@ body {
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
     position: relative;
 }
-/* ... (Restante dos containers e placar - Sem alterações) ... */
+
 .container-jogo {
     display: flex;
     gap: 20px;
@@ -44,8 +44,7 @@ h1 { /* ... */ }
     border-radius: 4px;
     overflow: hidden;
     border: 2px solid #5a5a5a;
-    /* FIX: Adiciona transform para criar um contexto de empilhamento (melhora a renderização) */
-    transform: translateZ(0); 
+    /* FIX: Removemos transform: translateZ(0) do campo, pois não é mais necessário */
 }
 
 /* GRID: O GOL */
@@ -62,17 +61,23 @@ h1 { /* ... */ }
     z-index: 10;
     border: 5px solid white; 
 }
-/* ... (Posição/Clique - Sem alterações) ... */
+
+/* Área de clique */
+.posicao { /* ... */ }
+.posicao:hover { /* ... */ }
+
 
 /* ----------------------------------------------------------------- */
-/* BOLA E ANIMAÇÃO (OTIMIZAÇÃO) */
+/* BOLA E ANIMAÇÃO (REFACTOR: USANDO APENAS TRANSFORM) */
 /* ----------------------------------------------------------------- */
 
 .bola {
+    /* Base da bola: posicionada no centro inferior do campo */
     position: absolute;
-    bottom: 0;
+    bottom: 5%; /* Subimos um pouco para parecer que está na marca do pênalti */
     left: 50%;
-    transform: translate(-50%, 0);
+    /* FIX: Transform inicial é 0,0 (a bola começa no centro e o JS/Keyframes a movem) */
+    transform: translate(-50%, 0); 
     width: 15px;
     height: 15px;
     background-color: white; 
@@ -81,8 +86,8 @@ h1 { /* ... */ }
     z-index: 6;
     opacity: 0; 
     transition: opacity 0.1s;
-    /* FIX: Diz ao navegador que esta propriedade será alterada, permitindo otimizar a renderização */
-    will-change: transform, bottom, left; 
+    /* FIX: Prioriza a transformação para performance */
+    will-change: transform; 
 }
 
 .bola-animada {
@@ -92,92 +97,89 @@ h1 { /* ... */ }
     opacity: 1 !important;
 }
 
-/* KEYFRAMES PARA GOL/DEFESA (O desfecho de tamanho/opacidade ocorre aqui, mas o movimento é nos Keyframes abaixo) */
+/* Keyframes de Desfecho (sem alteração) */
 @keyframes bola-gol-desaparece {
     to { opacity: 0; width: 5px; height: 5px; } 
 }
-.bola-gol {
-    animation-name: bola-gol-desaparece;
-}
+.bola-gol { animation-name: bola-gol-desaparece; }
 
 @keyframes bola-defesa-visivel {
     to { opacity: 1; width: 15px; height: 15px; } 
 }
-.bola-defesa {
-    animation-name: bola-defesa-visivel;
-}
+.bola-defesa { animation-name: bola-defesa-visivel; }
 
 
-/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE (SOMENTE MOVIMENTO) */
-/* OBS: Estamos mantendo 'bottom' e 'left' para mapear as 9 posições na grade, 
-         mas a adição de 'will-change: transform' deve mitigar o problema. */
+/* DEFINIÇÃO DOS 9 KEYFRAMES DE CHUTE (AGORA SÓ TRANSFORM: translate(X, Y) e scale) */
+
+/* Os valores de translate são estimativas percentuais de movimento a partir do centro.
+   Y é sempre negativo porque a bola sobe. X é negativo para esquerda, positivo para direita. */
 
 /* TL: Top Left (Esquina Superior Esquerda) */
 @keyframes chute-TL { 
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 75%; left: 10%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(-250px, -400px) scale(0.3); } /* Posição alta e muito à esquerda */
 }
 .chute-TL { animation-name: chute-TL; }
 
 /* TM: Top Middle (Meio Superior) */
 @keyframes chute-TM {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 75%; left: 50%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(-50%, -400px) scale(0.3); } /* Posição alta e centro */
 }
 .chute-TM { animation-name: chute-TM; }
 
 /* TR: Top Right (Esquina Superior Direita) */
 @keyframes chute-TR {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 75%; left: 90%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(150px, -400px) scale(0.3); } /* Posição alta e muito à direita */
 }
 .chute-TR { animation-name: chute-TR; }
 
 /* ML: Middle Left (Meio Esquerdo) */
 @keyframes chute-ML {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 40%; left: 10%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(-250px, -200px) scale(0.5); } /* Posição média e esquerda */
 }
 .chute-ML { animation-name: chute-ML; }
 
 /* MM: Middle Middle (Meio do Gol) */
 @keyframes chute-MM {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 40%; left: 50%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(-50%, -200px) scale(0.5); } /* Posição média e centro */
 }
 .chute-MM { animation-name: chute-MM; }
 
 /* MR: Middle Right (Meio Direito) */
 @keyframes chute-MR {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 40%; left: 90%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(150px, -200px) scale(0.5); } /* Posição média e direita */
 }
 .chute-MR { animation-name: chute-MR; }
 
 /* BL: Bottom Left (Baixo Esquerdo) */
 @keyframes chute-BL {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 10%; left: 10%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(-200px, -50px) scale(0.8); } /* Posição baixa e esquerda */
 }
 .chute-BL { animation-name: chute-BL; }
 
 /* BM: Bottom Middle (Baixo Meio) */
 @keyframes chute-BM {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 10%; left: 50%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(-50%, -50px) scale(0.8); } /* Posição baixa e centro */
 }
 .chute-BM { animation-name: chute-BM; }
 
 /* BR: Bottom Right (Baixo Direito) */
 @keyframes chute-BR {
-    from { bottom: 0; left: 50%; transform: translate(-50%, 0); }
-    to { bottom: 10%; left: 90%; transform: translate(-50%, 0); }
+    from { transform: translate(-50%, 0) scale(1); }
+    to { transform: translate(100px, -50px) scale(0.8); } /* Posição baixa e direita */
 }
 .chute-BR { animation-name: chute-BR; }
 
 
 /* ----------------------------------------------------------------- */
-/* GOLEIRO (OTIMIZAÇÃO) */
+/* GOLEIRO (Sem alteração significativa, já usa transform) */
 /* ----------------------------------------------------------------- */
 
 .goleiro {
@@ -191,9 +193,8 @@ h1 { /* ... */ }
     border: 2px solid #fff;
     border-radius: 5px;
     z-index: 20;
-    /* FIX: Adiciona will-change: transform */
     transition: transform 0.5s ease-out; 
-    will-change: transform;
+    will-change: transform; /* Mantido para performance */
 }
-/* ... (Classes de movimento do goleiro - Sem alterações) ... */
-/* ... (Restante do CSS, feedback, histórico - Sem alterações) ... */
+/* ... (Classes de movimento do goleiro) ... */
+/* ... (Restante do CSS, feedback, histórico) ... */
