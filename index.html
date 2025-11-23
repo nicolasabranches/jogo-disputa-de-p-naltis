@@ -1,28 +1,58 @@
-<main class="container">
-    <h1>Penalty Shootout</h1>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disputa de Pênaltis</title>
+    <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
 
-    <header class="painel-status">
-        <div id="placar" class="placar">
-            <span id="jogador-score">JOGADOR: 0</span>
-            <span id="cpu-score">CPU: 0</span>
-            <span id="round-info">RODADA: 1 / 5</span>
+    <main class="container">
+        
+        <header class="painel-status">
+            <h1>Disputa de Pênaltis</h1>
+            <div id="placar" class="placar">
+                <span id="jogador-score">JOGADOR: 0</span>
+                <span id="cpu-score">CPU: 0</span>
+                <span id="round-info">RODADA: 0 / 10</span> </div>
+        </header>
+        
+        <div class="container-jogo">
+            
+            <section class="campo">
+                
+                <div id="cobrador" class="cobrador"></div>
+                <div id="bola" class="bola"></div>
+                
+                <div id="goleiro" class="goleiro"></div>
+                
+                <div id="gol-grid" class="gol-grid">
+                    <div class="posicao" data-posicao="TL"></div>
+                    <div class="posicao" data-posicao="TM"></div>
+                    <div class="posicao" data-posicao="TR"></div>
+                    <div class="posicao" data-posicao="ML"></div>
+                    <div class="posicao" data-posicao="MM"></div>
+                    <div class="posicao" data-posicao="MR"></div>
+                    <div class="posicao" data-posicao="BL"></div>
+                    <div class="posicao" data-posicao="BM"></div>
+                    <div class="posicao" data-posicao="BR"></div>
+                </div>
+                
+                <div id="feedback-mensagem" class="feedback-mensagem"></div>
+            </section>
+
+            <aside class="painel-lateral">
+                <h2>Histórico de Jogadas</h2>
+                <div id="historico-lista" class="historico-lista">
+                    </div>
+                <button id="iniciar-jogo" class="btn-acao">Iniciar Nova Partida</button>
+            </aside>
+            
         </div>
-    </header>
 
-    <section class="campo">
-        <div id="goleiro" class="goleiro"></div>
+    </main>
 
-        <div id="gol-grid" class="gol-grid">
-            <div class="posicao" data-posicao="TL"></div> <div class="posicao" data-posicao="TM"></div> <div class="posicao" data-posicao="TR"></div> <div class="posicao" data-posicao="ML"></div> <div class="posicao" data-posicao="MM"></div> <div class="posicao" data-posicao="MR"></div> <div class="posicao" data-posicao="BL"></div> <div class="posicao" data-posicao="BM"></div> <div class="posicao" data-posicao="BR"></div> </div>
-
-        <div id="feedback-mensagem" class="feedback-mensagem"></div>
-    </section>
-
-    <aside class="painel-lateral">
-        <h2>Histórico de Jogadas</h2>
-        <div id="historico-lista" class="historico-lista">
-            </div>
-        <button id="iniciar-jogo" class="btn-acao">Iniciar Nova Partida</button>
-    </aside>
-
-</main>
+    <script src="script/script.js"></script>
+</body>
+</html>

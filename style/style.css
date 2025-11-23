@@ -11,9 +11,10 @@ body {
     min-height: 100vh;
 }
 
-/* O CONTAINER USA FLEX para organizar Campo e Painel Lateral */
+/* O CONTAINER PRINCIPAL USA FLEX para o cabeçalho e o container-jogo */
 .container {
     display: flex; 
+    flex-direction: column; /* Conteúdo em coluna: Header em cima, Jogo embaixo */
     max-width: 1200px;
     width: 90%;
     gap: 20px;
@@ -21,13 +22,19 @@ body {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+}
+
+/* NOVO CONTAINER para organizar Campo e Painel Lateral lado a lado */
+.container-jogo {
+    display: flex;
+    gap: 20px;
     flex-wrap: wrap; 
 }
 
 h1 {
     width: 100%;
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     color: #007bff;
 }
 
@@ -35,12 +42,13 @@ h1 {
 .painel-status {
     width: 100%;
     display: flex;
-    justify-content: center;
-    margin-bottom: 20px;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 10px;
 }
 
 .placar {
-    display: flex; /* Flex para alinhar as informações do placar */
+    display: flex; 
     gap: 30px;
     padding: 10px 20px;
     background-color: #30363d;
@@ -53,7 +61,7 @@ h1 {
 .campo {
     flex-grow: 1; 
     position: relative;
-    min-height: 450px; /* Aumentado um pouco para melhor visualização */
+    min-height: 500px; /* Mais alto */
     background-color: #38761d; /* Verde escuro (gramado) */
     border-radius: 4px;
     overflow: hidden;
@@ -66,57 +74,94 @@ h1 {
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%; /* Aumentado um pouco */
+    width: 90%; 
     height: 80%;
-    display: grid; /* GRID é aplicado aqui */
+    display: grid; 
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     z-index: 10;
     border: 5px solid white; /* Trave branca */
 }
 
+/* Área de clique: Transparente por padrão */
 .posicao {
     border: 1px solid rgba(255, 255, 255, 0.4); 
-    opacity: 0.1; /* Quase invisível para não atrapalhar */
+    opacity: 0.1;
     cursor: pointer;
     transition: opacity 0.3s; /* Animação 1/5: Transição de hover */
 }
 
 .posicao:hover { 
-    opacity: 0.5; /* Aparece ao passar o mouse */
+    opacity: 0.5;
     background-color: rgba(0, 0, 0, 0.1);
 }
 
-/* Flex para o Painel Lateral (Aside) */
-.painel-lateral {
-    width: 250px;
-    background-color: #30363d;
-    padding: 15px;
-    border-radius: 4px;
-    display: flex; /* Flex para organizar o conteúdo verticalmente */
-    flex-direction: column;
-    gap: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+/* ----------------------------------------------------------------- */
+/* NOVOS ELEMENTOS VISUAIS: Cobrador e Bola */
+/* ----------------------------------------------------------------- */
+
+.cobrador {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 0);
+    width: 60px;
+    height: 100px;
+    background-color: #cc0000; /* Bloco simples representando o jogador */
+    border-radius: 10px 10px 0 0;
+    z-index: 5;
 }
 
-.historico-lista {
-    flex-grow: 1;
-    background-color: #21262d;
-    padding: 10px;
-    border-radius: 4px;
-    min-height: 200px;
-    overflow-y: auto;
+.bola {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 0);
+    width: 15px;
+    height: 15px;
+    background-color: white; 
+    border-radius: 50%;
+    border: 1px solid black;
+    z-index: 6;
+    opacity: 0; /* Invisível por padrão */
+    transition: opacity 0.1s;
 }
 
-/* Goleiro */
+/* KEYFRAMES para o CHUTE DA BOLA (Animação Extra!) */
+@keyframes chutarBola {
+    0% {
+        transform: translate(-50%, 0);
+        bottom: 0;
+        opacity: 1;
+        width: 15px;
+        height: 15px;
+    }
+    100% {
+        /* A bola vai para o centro do gol */
+        transform: translate(-50%, -100%); 
+        bottom: 50%;
+        opacity: 0;
+        width: 5px;
+        height: 5px;
+    }
+}
+
+.bola-chute {
+    animation: chutarBola 0.8s forwards ease-in; /* Animação 3/5: Keyframe da Bola */
+}
+
+/* ----------------------------------------------------------------- */
+/* GOLEIRO E FEEDBACK (Estilos antigos aprimorados) */
+/* ----------------------------------------------------------------- */
+
 .goleiro {
     position: absolute;
     bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 60px; /* Um pouco maior */
+    width: 60px; 
     height: 80px;
-    background-color: #3c3c3c; /* Cor do uniforme */
+    background-color: #3c3c3c; 
     border: 2px solid #fff;
     border-radius: 5px;
     z-index: 20;
@@ -135,7 +180,7 @@ h1 {
 /* Feedback de Mensagem */
 .feedback-mensagem {
     text-align: center;
-    font-size: 2.5em; /* Maior */
+    font-size: 2.5em; 
     font-weight: 900;
     position: absolute;
     top: 20%;
@@ -144,7 +189,7 @@ h1 {
     color: #ffc107;
     z-index: 30;
     opacity: 0;
-    transition: opacity 0.3s ease-in-out; /* Animação 3/5: Transição de fade */
+    transition: opacity 0.3s ease-in-out; 
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
 }
 
@@ -169,17 +214,35 @@ h1 {
     animation: defesaBrilho 0.3s ease-in-out;
 }
 
-/* Botão */
-.btn-acao {
-    padding: 10px;
-    background-color: #007bff;
-    color: white;
-    border: none;
+/* ----------------------------------------------------------------- */
+/* Painel Lateral (Flex) e Histórico */
+/* ----------------------------------------------------------------- */
+
+.painel-lateral {
+    width: 250px;
+    background-color: #30363d;
+    padding: 15px;
     border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
+    display: flex; 
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
-.btn-acao:hover {
-    background-color: #0056b3;
+.historico-lista {
+    flex-grow: 1;
+    background-color: #21262d;
+    padding: 10px;
+    border-radius: 4px;
+    min-height: 200px;
+    overflow-y: auto;
+    padding-left: 0;
+}
+
+.historico-item {
+    padding: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #30363d;
+    font-size: 0.9em;
+    list-style: none; 
 }
