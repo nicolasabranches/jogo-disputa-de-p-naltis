@@ -1,0 +1,145 @@
+/* Estilos base */
+body {
+    font-family: sans-serif;
+    background-color: #0d1117;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* O CONTAINER USA FLEX para organizar Campo e Painel Lateral */
+.container {
+    display: flex; 
+    max-width: 1200px;
+    width: 90%;
+    gap: 20px;
+    background-color: #161b22;
+    padding: 20px;
+    border-radius: 8px;
+    flex-wrap: wrap; 
+}
+
+h1 {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Flex para o Painel de Status (Header) */
+.painel-status {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.placar {
+    display: flex; /* Flex para alinhar as informações do placar */
+    gap: 30px;
+    padding: 10px 20px;
+    background-color: #30363d;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* Layout principal do Jogo: Campo e Gol */
+.campo {
+    flex-grow: 1; /* O campo ocupa o máximo de espaço disponível */
+    position: relative;
+    min-height: 400px;
+    background-color: #4CAF50; /* Cor do gramado */
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* GRID: O GOL (principal requisito de layout) */
+.gol-grid {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 70%;
+    display: grid; /* GRID é aplicado aqui */
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    z-index: 10;
+}
+
+.posicao {
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    opacity: 0.5;
+    cursor: pointer;
+    transition: background-color 0.3s, opacity 0.3s; /* Animação: Transição de hover (1/5) */
+}
+
+.posicao:hover { 
+    background-color: rgba(255, 255, 255, 0.1);
+    opacity: 1;
+}
+
+/* Flex para o Painel Lateral (Aside) */
+.painel-lateral {
+    width: 250px;
+    background-color: #30363d;
+    padding: 15px;
+    border-radius: 4px;
+    display: flex; /* Flex para organizar o conteúdo verticalmente */
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Estilo básico para o goleiro (com transição para animação) */
+.goleiro {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 70px;
+    background-color: orange;
+    border-radius: 5px;
+    z-index: 20;
+    transition: transform 0.5s ease-out; /* Animação: Transição do movimento (2/5) */
+}
+
+.feedback-mensagem {
+    text-align: center;
+    font-size: 1.8em;
+    font-weight: bold;
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: yellow;
+    z-index: 30;
+    /* Inicialmente invisível */
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out; /* Animação: Transição de feedback (3/5) */
+}
+
+.btn-acao {
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-acao:hover {
+    background-color: #0056b3;
+}
+
+.historico-lista {
+    flex-grow: 1;
+    background-color: #21262d;
+    padding: 10px;
+    border-radius: 4px;
+    overflow-y: auto;
+}

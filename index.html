@@ -1,18 +1,28 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penalty Shootout | Disputa de Pênaltis</title>
-    <link rel="stylesheet" href="style/style.css">
-</head>
-<body>
+<main class="container">
+    <h1>Penalty Shootout</h1>
 
-    <main class="container">
-        <h1>Penalty Shootout</h1>
+    <header class="painel-status">
+        <div id="placar" class="placar">
+            <span id="jogador-score">JOGADOR: 0</span>
+            <span id="cpu-score">CPU: 0</span>
+            <span id="round-info">RODADA: 1 / 5</span>
+        </div>
+    </header>
 
-        </main>
+    <section class="campo">
+        <div id="goleiro" class="goleiro"></div>
 
-    <script src="script.js"></script>
-</body>
-</html>
+        <div id="gol-grid" class="gol-grid">
+            <div class="posicao" data-posicao="TL"></div> <div class="posicao" data-posicao="TM"></div> <div class="posicao" data-posicao="TR"></div> <div class="posicao" data-posicao="ML"></div> <div class="posicao" data-posicao="MM"></div> <div class="posicao" data-posicao="MR"></div> <div class="posicao" data-posicao="BL"></div> <div class="posicao" data-posicao="BM"></div> <div class="posicao" data-posicao="BR"></div> </div>
+
+        <div id="feedback-mensagem" class="feedback-mensagem"></div>
+    </section>
+
+    <aside class="painel-lateral">
+        <h2>Histórico de Jogadas</h2>
+        <div id="historico-lista" class="historico-lista">
+            </div>
+        <button id="iniciar-jogo" class="btn-acao">Iniciar Nova Partida</button>
+    </aside>
+
+</main>
