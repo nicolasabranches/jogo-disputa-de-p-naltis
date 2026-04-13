@@ -1,5 +1,5 @@
 // =======================================================
-// ETAPA 16: CORREÇÃO DE ANIMAÇÃO, GOLEIRO E INICIALIZAÇÃO
+// DISPUTA DE PENALTIS
 // =======================================================
 
 // 1. Elementos do DOM
@@ -63,7 +63,17 @@ function pedirNomeJogador() {
 function atualizarPlacar() {
     jogadorScoreElement.textContent = `${nomeJogador}: ${placar.jogador}`; 
     cpuScoreElement.textContent = `CPU: ${placar.cpu}`;
-    roundInfoDisplay.textContent = `RODADA: ${Math.ceil(roundAtual / 2)} / 5 (T${roundAtual})`;
+    
+    let rodadaDisplay = Math.ceil(roundAtual / 2);
+    
+    if (roundAtual > MAX_ROUNDS) {
+        // Morte Súbita
+        const rodadaMS = rodadaDisplay - (MAX_ROUNDS / 2);
+        roundInfoDisplay.textContent = `MORTE SÚBITA: R${rodadaMS} (T${roundAtual})`;
+    } else {
+        // Rodadas Normais
+        roundInfoDisplay.textContent = `RODADA: ${rodadaDisplay} / ${MAX_ROUNDS / 2} (T${roundAtual})`;
+    }
 }
 
 function sortearPosicao() {
@@ -107,7 +117,7 @@ function renderizarHistorico(jogada) {
 // 5. Lógica Principal do Jogo
 
 function iniciarJogo() {
-    pedirNomeJogador(); // PERGUNTA O NOME AGORA
+    pedirNomeJogador(); 
     
     placar = { jogador: 0, cpu: 0 };
     roundAtual = 1;
@@ -171,7 +181,6 @@ function processarChute(posicaoChute) {
             feedbackTexto = 'DEFENDEU!';
             feedbackTipo = 'defesa';
             classeBolaFinal = 'bola-defesa'; 
-            goleiroDiv.classList.add('defesa-animada');
         } else {
             resultado = 'Gol';
             pontuacao = 1;
@@ -215,7 +224,6 @@ function processarDefesa(posicaoDefesa) {
         feedbackTexto = 'DEFENDEU!';
         feedbackTipo = 'defesa';
         classeBolaFinal = 'bola-defesa';
-        goleiroDiv.classList.add('defesa-animada');
     } else {
         resultado = 'Gol';
         pontuacao = 1;
@@ -255,9 +263,18 @@ function passarProximoTurno() {
     roundAtual++;
     atualizarPlacar();
 
+    // Condição de VERIFICAÇÃO de FIM (Morte Súbita)
     if (roundAtual > MAX_ROUNDS) {
-        finalizarJogo();
-        return;
+        if (placar.jogador !== placar.cpu) {
+            // Se o placar estiver desigual na Morte Súbita, o jogo termina.
+            finalizarJogo();
+            return;
+        }
+    }
+    
+    // Feedback de Morte Súbita contínua
+    if (roundAtual > MAX_ROUNDS && placar.jogador === placar.cpu) {
+        exibirFeedback(`MORTE SÚBITA CONTINUA: Placar ${placar.jogador} a ${placar.cpu}.`, 'instrucao');
     }
 
     if (roundAtual % 2 !== 0) {
@@ -273,14 +290,26 @@ function finalizarJogo() {
     
     let resultadoFinal;
     let feedbackTipo = 'instrucao'; 
+    
+    // 1. Checagem do Fim das 5 rodadas (Turno 10)
+    if (roundAtual === MAX_ROUNDS && placar.jogador === placar.cpu) {
+        // Empate. Inicia Morte Súbita.
+        setTimeout(() => {
+            exibirFeedback("EMPATE! INICIANDO MORTE SÚBITA...", 'instrucao');
+            isGameActive = true; 
+            habilitarInteracao(false);
+            passarProximoTurno(); // Força o avanço para o Turno 11
+        }, 1500);
+        return; 
+    }
+
+    // 2. Resultado final
     if (placar.jogador > placar.cpu) {
         resultadoFinal = `${nomeJogador}, VOCÊ VENCEU!`;
         feedbackTipo = 'gol';
-    } else if (placar.jogador < placar.cpu) {
+    } else { 
         resultadoFinal = `A CPU VENCEU. Tente novamente!`;
         feedbackTipo = 'defesa';
-    } else {
-        resultadoFinal = "EMPATE!";
     }
     
     exibirFeedback(resultadoFinal, feedbackTipo);

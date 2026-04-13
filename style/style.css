@@ -11,10 +11,10 @@ body {
     min-height: 100vh;
 }
 
-/* CONTAINER PRINCIPAL */
+/* O CONTAINER PRINCIPAL */
 .container {
-    display: flex;
-    flex-direction: column;
+    display: flex; 
+    flex-direction: column; 
     max-width: 1200px;
     width: 90%;
     gap: 20px;
@@ -28,7 +28,7 @@ body {
 .container-jogo {
     display: flex;
     gap: 20px;
-    flex-wrap: wrap;
+    flex-wrap: wrap; 
 }
 
 h1 {
@@ -38,7 +38,6 @@ h1 {
     color: #007bff;
 }
 
-/* PAINEL STATUS */
 .painel-status {
     width: 100%;
     display: flex;
@@ -48,172 +47,165 @@ h1 {
 }
 
 .placar {
-    display: flex;
+    display: flex; 
     gap: 30px;
     padding: 10px 20px;
     background-color: #30363d;
     border-radius: 4px;
     font-weight: bold;
-    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
 }
 
-/* CAMPO */
+/* Layout principal do Jogo: Campo e Gol */
 .campo {
-    flex-grow: 1;
+    flex-grow: 1; 
     position: relative;
-    min-height: 500px;
-    background-color: #38761d;
+    min-height: 500px; 
+    background-color: #38761d; 
     border-radius: 4px;
     overflow: hidden;
     border: 2px solid #5a5a5a;
 }
 
-/* GOL */
+/* GRID: O GOL */
 .gol-grid {
     position: absolute;
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
+    width: 90%; 
     height: 80%;
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    grid-template-rows: repeat(3,1fr);
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
     z-index: 10;
-    border: 5px solid white;
+    border: 5px solid white; 
 }
 
+/* Área de clique */
 .posicao {
-    border: 1px solid rgba(255,255,255,0.4);
+    border: 1px solid rgba(255, 255, 255, 0.4); 
     opacity: 0.1;
     cursor: pointer;
     transition: opacity 0.3s;
 }
 
-.posicao:hover {
+.posicao:hover { 
     opacity: 0.5;
-    background-color: rgba(0,0,0,0.1);
+    background-color: rgba(0, 0, 0, 0.1);
 }
 
-/* ----------------------------- */
-/* BOLA (AJUSTADA – SEM TREMOR) */
-/* ----------------------------- */
+/* --------------------------------------------------------- */
+/* BOLA */
+/* --------------------------------------------------------- */
 
 .bola {
     position: absolute;
     bottom: 0;
     left: 50%;
-    margin-left: -7.5px; /* metade da largura */
+    transform: translate(-50%, 0);
     width: 15px;
     height: 15px;
-    background-color: white;
+    background-color: white; 
     border-radius: 50%;
     border: 1px solid black;
     z-index: 6;
-    opacity: 0;
-    transition: opacity 0.15s;
+    opacity: 0; 
+    transition: opacity 0.1s;
 }
 
 .bola-animada {
     animation-duration: 0.8s;
     animation-fill-mode: forwards;
-    animation-timing-function: ease-out;
+    animation-timing-function: ease-in;
     opacity: 1 !important;
 }
 
-/* ANIMAÇÃO FINAL DE GOL */
 @keyframes bola-gol-desaparece {
-    100% { opacity: 0; transform: scale(0.3); }
+    to { opacity: 0; width: 5px; height: 5px; } 
 }
 .bola-gol { animation-name: bola-gol-desaparece; }
 
-/* ANIMAÇÃO FINAL DE DEFESA */
 @keyframes bola-defesa-visivel {
-    100% { opacity: 1; transform: scale(1); }
+    to { opacity: 1; width: 15px; height: 15px; } 
 }
 .bola-defesa { animation-name: bola-defesa-visivel; }
 
-/* ----------------------------- */
-/* CHUTES SEM TRANSFORM PADRÃO  */
-/* ----------------------------- */
-
-@keyframes chute-TL { 100% { bottom: 75%; left: 10%; } }
-@keyframes chute-TM { 100% { bottom: 75%; left: 50%; } }
-@keyframes chute-TR { 100% { bottom: 75%; left: 90%; } }
-
-@keyframes chute-ML { 100% { bottom: 40%; left: 10%; } }
-@keyframes chute-MM { 100% { bottom: 40%; left: 50%; } }
-@keyframes chute-MR { 100% { bottom: 40%; left: 90%; } }
-
-@keyframes chute-BL { 100% { bottom: 10%; left: 10%; } }
-@keyframes chute-BM { 100% { bottom: 10%; left: 50%; } }
-@keyframes chute-BR { 100% { bottom: 10%; left: 90%; } }
+/* --------------------------------------------------------- */
+/* KEYFRAMES DE CHUTE */
+/* --------------------------------------------------------- */
+@keyframes chute-TL { from { bottom: 0; left: 50%; } to { bottom: 75%; left: 10%; } }
+@keyframes chute-TM { from { bottom: 0; left: 50%; } to { bottom: 75%; left: 50%; } }
+@keyframes chute-TR { from { bottom: 0; left: 50%; } to { bottom: 75%; left: 90%; } }
+@keyframes chute-ML { from { bottom: 0; left: 50%; } to { bottom: 40%; left: 10%; } }
+@keyframes chute-MM { from { bottom: 0; left: 50%; } to { bottom: 40%; left: 50%; } }
+@keyframes chute-MR { from { bottom: 0; left: 50%; } to { bottom: 40%; left: 90%; } }
+@keyframes chute-BL { from { bottom: 0; left: 50%; } to { bottom: 10%; left: 10%; } }
+@keyframes chute-BM { from { bottom: 0; left: 50%; } to { bottom: 10%; left: 50%; } }
+@keyframes chute-BR { from { bottom: 0; left: 50%; } to { bottom: 10%; left: 90%; } }
 
 .chute-TL { animation-name: chute-TL; }
 .chute-TM { animation-name: chute-TM; }
 .chute-TR { animation-name: chute-TR; }
-
 .chute-ML { animation-name: chute-ML; }
 .chute-MM { animation-name: chute-MM; }
 .chute-MR { animation-name: chute-MR; }
-
 .chute-BL { animation-name: chute-BL; }
 .chute-BM { animation-name: chute-BM; }
 .chute-BR { animation-name: chute-BR; }
 
-/* ----------------------------- */
-/* GOLEIRO (CORRIGIDO – SEM TREMOR) */
-/* ----------------------------- */
-
+/* --------------------------------------------------------- */
+/* GOLEIRO */
+/* --------------------------------------------------------- */
 .goleiro {
     position: absolute;
     bottom: 5px;
-    left: calc(50% - 40px); /* posição fixa sem transform */
-    width: 80px;
-    height: 100px;
-    background: #3c3c3c;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px; 
+    height: 100px; 
+    background-color: #3c3c3c; 
     border: 2px solid #fff;
     border-radius: 5px;
     z-index: 20;
-    transition: transform 0.4s ease-out;
+    transition: transform 0.5s ease-out; 
 }
 
-/* Pulos só deslocam, sem sobrescrever a origem */
-.goleiro.pulando-TL { transform: translate(-90px, -100px); }
-.goleiro.pulando-TM { transform: translate(0, -100px); }
-.goleiro.pulando-TR { transform: translate(90px, -100px); }
+.goleiro.pulando-TL { transform: translate(-140px, -100px); }
+.goleiro.pulando-TM { transform: translate(-50%, -100px); }
+.goleiro.pulando-TR { transform: translate(60px, -100px); }
 
-.goleiro.pulando-ML { transform: translate(-120px, -50px); }
-.goleiro.pulando-MM { transform: translate(0, -50px); }
-.goleiro.pulando-MR { transform: translate(120px, -50px); }
+.goleiro.pulando-ML { transform: translate(-180px, -50px); }
+.goleiro.pulando-MM { transform: translate(-50%, -50px); }
+.goleiro.pulando-MR { transform: translate(100px, -50px); }
 
-.goleiro.pulando-BL { transform: translate(-90px, -20px); }
-.goleiro.pulando-BM { transform: translate(0, -20px); }
-.goleiro.pulando-BR { transform: translate(90px, -20px); }
+.goleiro.pulando-BL { transform: translate(-140px, -20px); }
+.goleiro.pulando-BM { transform: translate(-50%, -20px); }
+.goleiro.pulando-BR { transform: translate(60px, -20px); }
 
 @keyframes defesaBrilho {
     0% { transform: scale(1); }
-    50% { transform: scale(1.1); box-shadow: 0 0 15px white; background-color: #5aa11f; }
+    50% { transform: scale(1.1); box-shadow: 0 0 15px white; }
     100% { transform: scale(1); }
 }
 
 .goleiro.defesa-animada {
-    animation: defesaBrilho 0.35s ease-in-out;
+    animation: defesaBrilho 0.3s ease-in-out;
 }
 
-/* ----------------------------- */
+/* --------------------------------------------------------- */
 /* PAINEL LATERAL */
-/* ----------------------------- */
+/* --------------------------------------------------------- */
 
 .painel-lateral {
     width: 250px;
     background-color: #30363d;
     padding: 15px;
     border-radius: 4px;
-    display: flex;
+    display: flex; 
     flex-direction: column;
     gap: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 .feedback-container {
@@ -222,50 +214,67 @@ h1 {
     border-radius: 4px;
     text-align: center;
     min-height: 80px;
+    max-height: 80px;     /* <<< FIXADO */
     display: flex;
     align-items: center;
     justify-content: center;
     border: 2px solid #5a5a5a;
+    overflow: hidden;     /* evita tremer */
 }
 
+
 .feedback-mensagem {
-    font-size: 1.1em;
+    font-size: 1.05em;
     font-weight: bold;
     color: yellow;
-    line-height: 1.4;
-    white-space: pre-wrap;
+    transition: color 0.3s, font-size 0.2s;
+    line-height: 1.2;
+    text-align: center;
+    word-break: break-word;
+    max-width: 100%;
 }
+
 
 .feedback-mensagem.gol { color: limegreen; }
 .feedback-mensagem.defesa { color: tomato; }
 .feedback-mensagem.instrucao { color: yellow; }
 
+/* INFO DA RODADA */
 #round-info-display {
     text-align: center;
     font-size: 1.1em;
     font-weight: bold;
     color: #a0a0a0;
+    margin-bottom: 5px;
 }
 
+/* --------------------------------------------------------- */
+/* HISTÓRICO (CORRIGIDO PARA NÃO MOVER A TELA) */
+/* --------------------------------------------------------- */
+
 .historico-lista {
-    flex-grow: 1;
     background-color: #21262d;
     padding: 10px;
     border-radius: 4px;
-    min-height: 200px;
     overflow-y: auto;
     padding-left: 0;
+    max-height: 250px;   /* ALTURA FIXA */
+    min-height: 250px;
 }
 
 .historico-item {
-    padding: 5px;
+    padding: 6px;
     margin-bottom: 5px;
+    list-style: none; 
     border-bottom: 1px dashed #30363d;
     font-size: 0.9em;
-    list-style: none;
+    height: 22px;         /* ALTURA FIXA → NÃO TREME MAIS */
+    overflow: hidden;     
+    white-space: nowrap; 
+    text-overflow: ellipsis;
 }
 
-/* RESPONSIVIDADE */
+/* Responsividade */
 @media (max-width: 768px) {
     .container-jogo {
         flex-direction: column;
